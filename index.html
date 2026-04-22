@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jadwal Sholat</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  transition: 0.3s;
+}
+
+/* HEADER */
+.top-bar {
+  height: 80px;
+  background: linear-gradient(to right, #2f6ea5, #5aa0d6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
+  color: white;
+}
+
+.logo {
+  height: 70px;
+}
+
+/* TOGGLE */
+.toggle {
+  width: 60px;
+  height: 30px;
+  background: white;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  cursor: pointer;
+}
+
+.toggle-circle {
+  width: 24px;
+  height: 24px;
+  background: #2f6ea5;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+
+/* HERO */
+.hero {
+  position: relative;
+  height: calc(100vh - 80px);
+}
+
+.hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* CONTAINER */
+.container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 950px;
+}
+
+/* CARD */
+.info-box, .next-box, .item {
+  backdrop-filter: blur(12px);
+  border-radius: 15px;
+  transition: 0.3s;
+}
+
+/* INFO */
+.info-box {
+  background: rgba(255,255,255,0.5);
+  padding: 20px;
+  margin-bottom: 15px;
+}
+
+/* 🔥 JAM TANPA KOTAK */
+.clock {
+  background: transparent;
+  color: white;
+  padding: 0;
+  border: none;
+  font-weight: bold;
+  font-size: 60px;        /* 🔥 ukuran utama */
+  letter-spacing: 1px;    /* biar lebih lega */
+  text-shadow: 0 0 8px rgba(255,255,255,0.5);
+}
+
+/* NEXT */
+.next-box {
+  background: #2f6ea5;
+  color: white;
+  text-align: center;
+  padding: 20px;
+  margin-bottom: 15px;
+}
+
+/* JADWAL */
+.jadwal {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.item {
+  flex: 1;
+  background: rgba(255,255,255,0.6);
+  padding: 15px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.item:hover {
+  transform: translateY(-5px) scale(1.05);
+}
+
+.item.active {
+  background: #2f6ea5;
+  color: white;
+}
+
+/* SEARCH */
+.search {
+  display: flex;
+  gap: 10px;
+}
+
+.search input {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+}
+
+button {
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-blue { background: #2f6ea5; }
+.btn-orange { background: orange; }
+
+/* HOVER */
+.btn-blue:hover {
+  background: orange;
+  transform: scale(1.05);
+}
+
+.btn-orange:hover {
+  background: #2f6ea5;
+  transform: scale(1.05);
+}
+
+/* DARK MODE */
+.dark {
+  background: #0a1f44;
+}
+
+.dark .top-bar {
+  background: linear-gradient(to right, #0a1f44, #123a7a);
+}
+
+.dark .info-box,
+.dark .item {
+  background: rgba(0,0,0,0.5);
+  color: white;
+}
+
+.dark .next-box {
+  background: #123a7a;
+}
+
+/* JAM DARK */
+.dark .clock {
+  color: white;
+}
+
+.dark .toggle-circle {
+  transform: translateX(30px);
+  background: yellow;
+}
+</style>
+</head>
+
+<body>
+  
+
+<div class="top-bar">
+  <img src="image/download.png" class="logo">
+  <h1>BINA QUR'ANI MOSQUE</h1>
+
+  <div class="toggle" onclick="toggleMode()">
+    <div class="toggle-circle"></div>
+  </div>
+</div>
+
+<div class="hero">
+  <img src="Gemini_Generated_Image_gv3kztgv3kztgv3k (1).png">
+
+  <div class="container">
+
+    <div class="info-box">
+      <div style="display:flex; justify-content:space-between;">
+        <div>
+          <h2 id="namaKota">Kota Jakarta</h2>
+          <div id="tanggal"></div>
+        </div>
+        <div class="clock" id="clock"></div>
+      </div>
+    </div>
+
+    <div class="next-box">
+      <h3>Waktu Sholat Berikutnya</h3>
+      <h2 id="next"></h2>
+    </div>
+
+    <div class="jadwal" id="jadwal"></div>
+
+    <div class="search">
+      <input id="kota" placeholder="Cari nama kota...">
+      <button class="btn-blue" onclick="cariKota()">Cari</button>
+      <button class="btn-orange">Lokasi</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function toggleMode() {
+  document.body.classList.toggle("dark");
+}
+
+/* CLOCK */
+function updateClock() {
+  const now = new Date();
+
+  document.getElementById("clock").innerText =
+    now.toLocaleTimeString("id-ID");
+
+  document.getElementById("tanggal").innerText =
+    now.toLocaleDateString("id-ID", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/* LOAD */
+function loadJadwal(kota) {
+  fetch(`https://api.aladhan.com/v1/timingsByCity?city=${kota}&country=Indonesia&method=2`)
+  .then(r => r.json())
+  .then(r => {
+    const t = r.data.timings;
+
+    const data = {
+      Subuh: t.Fajr,
+      Dzuhur: t.Dhuhr,
+      Ashar: t.Asr,
+      Maghrib: t.Maghrib,
+      Isya: t.Isha
+    };
+
+    const jadwalDiv = document.getElementById("jadwal");
+    jadwalDiv.innerHTML = "";
+
+    let next = null;
+    let active = null;
+
+    const now = new Date();
+    const cur = now.getHours()*60 + now.getMinutes();
+
+    for (let k in data) {
+      const [h,m] = data[k].split(':');
+      const t = h*60 + +m;
+
+      if (cur < t && !next) next = k;
+      if (cur >= t) active = k;
+    }
+
+    for (let k in data) {
+      const el = document.createElement("div");
+      el.className = "item";
+      if (k === active) el.classList.add("active");
+
+      el.innerHTML = `<div>${k}</div><h3>${data[k]}</h3>`;
+      jadwalDiv.appendChild(el);
+    }
+
+    document.getElementById("next").innerText = next;
+    document.getElementById("namaKota").innerText = "Kota " + kota;
+  })
+  .catch(() => alert("Kota tidak ditemukan"));
+}
+
+function cariKota() {
+  const kota = document.getElementById("kota").value;
+  if (!kota) return alert("Masukin kota dulu!");
+  loadJadwal(kota);
+}
+
+loadJadwal("Jakarta");
+</script>
+
+</body>
+</html>
